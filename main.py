@@ -1,8 +1,4 @@
 import sqlite3
-from pathlib import Path
-
-database = Path(__file__).with_name("games.db")
-
 
 def show_menu():
     print("1. Show all games")
@@ -10,49 +6,64 @@ def show_menu():
     print("3. Show games sorted by rating")
     print("0. Exit")
 
+def get_games():
+    connection = sqlite3.connect("games.db")
+    cursor = connection.cursor()
 
-def show_all_games():
-    connection = sqlite3.connect(database)
-    games = connection.execute("SELECT title, release_year, platform FROM games").fetchall()
+    cursor.execute("SELECT * FROM games")
+
+    games = cursor.fetchall()
     connection.close()
+
     for game in games:
-        print(*game, sep=" | ")
+        print(f"{game[1], game[2], game[5]}")
 
 
 def search_games():
-    title = input("Enter the title: ")
-    connection = sqlite3.connect(database)
-    games = connection.execute(
-        "SELECT title, release_year, platform FROM games WHERE title LIKE ?",
-        (f"%{title}%",)
-    ).fetchall()
+    title = input("Enter the title:")
+
+    connection = sqlite3.connect("games.db")
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT * FROM games WHERE title LIKE ?", (f"%{title}%",))
+
+    games = cursor.fetchall()
     connection.close()
+
     if not games:
         print("No games found.")
+
     for game in games:
-        print(*game, sep=" | ")
+        print(f"{game[1], game[2], game[5]}")
 
 
 def show_games_by_rating():
-    connection = sqlite3.connect(database)
-    games = connection.execute(
-        "SELECT title, release_year, rating FROM games ORDER BY rating DESC"
-    ).fetchall()
+    connection = sqlite3.connect("games.db")
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT title, release_year, rating FROM games ORDER BY rating DESC")
+
+    games = cursor.fetchall()
     connection.close()
+
     for game in games:
-        print(*game, sep=" | ")
+        print(f"{game[0], game[1], game[2]}")
 
 
 def main():
     while True:
         show_menu()
-        choice = input("Choose an option: ")
+        choice = input("Choose an option:")
+
         match choice:
             case "1":
-                show_all_games()
+                print("Showing all the games...")
+                get_games()
             case "2":
+                print("Searching for the game...")
                 search_games()
             case "3":
+                print("Showing games sorted by rating...")
                 show_games_by_rating()
             case "0":
                 print("Goodbye!")
@@ -60,6 +71,4 @@ def main():
             case _:
                 print("Invalid option.")
 
-
-if __name__ == "__main__":
-    main()
+main()
